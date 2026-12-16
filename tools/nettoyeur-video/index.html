@@ -87,13 +87,77 @@ details li{margin:4px 0}
 .theme{margin-left:auto;width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--muted)}
 .theme:hover{color:var(--text)}
 
+[hidden]{display:none !important}
+
+/* ---------- Onglets ---------- */
+.tabs{display:inline-flex;gap:2px;padding:3px;margin:0 0 20px;border-radius:11px;background:var(--chip)}
+.tabs button{padding:7px 14px;border-radius:8px;background:transparent;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:var(--shadow),0 0 0 1px var(--border)}
+body[data-tab="single"] #panel-batch,body[data-tab="batch"] #panel-single{display:none}
+body[data-tab="batch"] main{max-width:980px}
+
+/* ---------- Traitement par lot ---------- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.step{display:flex;gap:14px;padding:18px 20px;transition:border-color .15s,background .15s}
+.step.over{border-color:var(--accent);background:var(--accent-soft)}
+.step-num{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:13px}
+.step-body{min-width:0;flex:1}
+.step h2{font-size:15px;font-weight:600;margin:2px 0 4px}
+.hint{color:var(--muted);font-size:13px;margin:0}
+.pick-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
+.btn-like{display:inline-flex;align-items:center;font-size:13.5px;font-weight:500;cursor:pointer;border-radius:9px;padding:8px 14px;border:1px solid var(--border)}
+.picked{font-size:13.5px;min-width:0;overflow-wrap:anywhere}
+.picked b{font-weight:500}
+.picked span{color:var(--muted)}
+.check{display:flex;align-items:flex-start;gap:8px;margin-top:14px;font-size:13.5px;color:var(--muted);cursor:pointer}
+.check input{margin:2px 0 0;width:15px;height:15px;accent-color:var(--accent);flex:none}
+.notice{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-size:14px}
+
+.run{margin-top:12px;padding:16px 20px}
+.run-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.run .primary{padding:10px 18px;font-size:14px}
+#progress{margin-top:16px}
+.bigbar{height:8px;border-radius:4px;background:var(--chip);overflow:hidden}
+.bigbar div{height:100%;width:0;background:var(--accent);border-radius:4px;transition:width .3s linear}
+.progress-main{margin:10px 0 2px;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+#progress-sub{font-variant-numeric:tabular-nums}
+
+#results{margin-top:28px}
+.results-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button{padding:6px 11px;border-radius:99px;font-size:13px;background:transparent;border:1px solid var(--border);color:var(--muted)}
+.filters button span{font-variant-numeric:tabular-nums;color:var(--text);margin-left:2px}
+.filters button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.filters button[aria-pressed="true"] span{color:var(--accent-ink)}
+.results-head .btns{display:flex;gap:8px}
+
+.table-wrap{max-height:600px;overflow:auto;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{position:sticky;top:0;z-index:1;text-align:left;font-weight:500;font-size:12.5px;color:var(--muted);background:var(--surface-2);padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+td .fname{font-weight:500;overflow-wrap:anywhere}
+td .fdir{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+td .muted{color:var(--muted)}
+td .res-ok{color:var(--ok)}
+td .res-warn{color:var(--warn)}
+td .res-err{color:var(--err)}
+td .out{display:block;color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:7px;background:var(--chip);color:var(--text);margin:0 4px 4px 0}
+.badge.ai{background:var(--chip-ai);color:var(--chip-ai-ink)}
+#rows-more{margin-top:8px}
+
 @media (max-width:520px){
   h1{font-size:25px}
   .toolbar{flex-wrap:wrap}
+  .steps{grid-template-columns:1fr}
+  th:nth-child(3),td:nth-child(3){display:none}
 }
 </style>
 </head>
 <body>
+<script>try { document.body.dataset.tab = localStorage.getItem("raf:tab") === "batch" ? "batch" : "single"; } catch (e) { document.body.dataset.tab = "single"; }</script>
 <main>
   <header>
     <div class="brand">
@@ -104,9 +168,15 @@ details li{margin:4px 0}
       </button>
     </div>
     <h1>Retirez les Content Credentials de vos vidéos et images</h1>
-    <p class="lead">Supprime le manifeste C2PA, les métadonnées Adobe (XMP), les données EXIF et les autres informations de fichier, sans réencoder l'image ni la vidéo. La qualité est identique.</p>
+    <p class="lead">Supprime le manifeste C2PA, les métadonnées Adobe (XMP), les données EXIF et les autres informations de fichier, sans réencoder l'image ni la vidéo. La qualité est identique. Pour des dossiers entiers, passez au traitement par lot.</p>
   </header>
 
+  <div class="tabs" role="tablist" aria-label="Mode">
+    <button type="button" role="tab" id="tab-single" data-tab="single" aria-controls="panel-single">Fichier par fichier</button>
+    <button type="button" role="tab" id="tab-batch" data-tab="batch" aria-controls="panel-batch">Traitement par lot</button>
+  </div>
+
+  <section id="panel-single" role="tabpanel" aria-labelledby="tab-single">
   <label class="drop" id="drop">
     <input type="file" id="input" class="sr" multiple accept=".mp4,.mov,.m4v,.jpg,.jpeg,.png,video/mp4,video/quicktime,image/jpeg,image/png">
     <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
@@ -122,6 +192,74 @@ details li{margin:4px 0}
     </div>
   </div>
   <ul id="list"></ul>
+  </section>
+
+  <section id="panel-batch" role="tabpanel" aria-labelledby="tab-batch">
+    <p class="notice" id="batch-support" hidden>Pour écrire les fichiers nettoyés directement dans un dossier, ouvrez cet outil dans Chrome ou Edge sur ordinateur. Ici, vous pouvez quand même analyser un dossier et télécharger le rapport.</p>
+
+    <div class="steps">
+      <div class="card step" id="src-card">
+        <span class="step-num" aria-hidden="true">1</span>
+        <div class="step-body">
+          <h2>Dossier à traiter</h2>
+          <p class="hint">Tous les MP4, MOV, M4V, JPG et PNG qu'il contient, sous-dossiers compris. Les originaux ne sont jamais modifiés. Vous pouvez aussi glisser le dossier ici.</p>
+          <div class="pick-row">
+            <button type="button" class="ghost" id="pick-src">Choisir un dossier</button>
+            <label class="ghost btn-like" id="pick-src-fallback" hidden>Choisir un dossier<input type="file" id="src-input" class="sr" webkitdirectory multiple></label>
+            <span class="picked" id="src-info"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card step" id="dst-card">
+        <span class="step-num" aria-hidden="true">2</span>
+        <div class="step-body">
+          <h2>Dossier de sortie</h2>
+          <p class="hint">Les fichiers nettoyés y sont écrits tous ensemble, avec le rapport (.csv). Sans dossier de sortie, l'outil fait seulement l'analyse et le rapport.</p>
+          <div class="pick-row">
+            <button type="button" class="ghost" id="pick-dst">Choisir le dossier de sortie</button>
+            <span class="picked" id="dst-info"></span>
+          </div>
+          <label class="check"><input type="checkbox" id="include-clean"> Copier aussi les fichiers sans Content Credentials (nettoyés de leurs autres métadonnées)</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card run">
+      <div class="run-row">
+        <button type="button" class="primary" id="run" disabled>Choisissez un dossier à traiter</button>
+        <button type="button" class="ghost" id="stop" hidden>Arrêter</button>
+        <span class="hint" id="run-hint"></span>
+      </div>
+      <div id="progress" hidden>
+        <div class="bigbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><div></div></div>
+        <p class="progress-main" id="progress-main" aria-live="polite"></p>
+        <p class="hint" id="progress-sub"></p>
+      </div>
+    </div>
+
+    <div id="results" hidden>
+      <div class="results-head">
+        <div class="filters" role="group" aria-label="Filtrer">
+          <button type="button" data-filter="all" aria-pressed="true">Tous <span id="n-all">0</span></button>
+          <button type="button" data-filter="cc" aria-pressed="false">Avec Content Credentials <span id="n-cc">0</span></button>
+          <button type="button" data-filter="clean" aria-pressed="false">Sans <span id="n-clean">0</span></button>
+          <button type="button" data-filter="error" aria-pressed="false">Erreurs <span id="n-error">0</span></button>
+        </div>
+        <div class="btns">
+          <button type="button" class="ghost" id="copy-table">Copier le tableau</button>
+          <button type="button" class="primary" id="dl-report">Télécharger le rapport</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fichier</th><th>Content Credentials / IA</th><th>Outils détectés</th><th>Résultat</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="rows-more" hidden></p>
+    </div>
+  </section>
 
   <footer>
     <p><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -139,551 +277,8 @@ details li{margin:4px 0}
   </footer>
 </main>
 
-<script>
-(() => {
-"use strict";
-
-/* ---------- Thème ---------- */
-// Géré par shared/theme.js (commun à MAZATOOLS) ; bouton masqué quand l'outil est ouvert dans le hub.
-document.getElementById("theme").addEventListener("click", () => window.mazaTheme.toggle());
-
-/* ---------- Lecture des boîtes MP4 / MOV ---------- */
-const C2PA_UUID = "d8fec3d61b0e483c92975828877ec481";
-const XMP_UUID  = "be7acfcb97a942e89c71999491e3afac";
-const CONTAINERS = new Set(["moov","trak","mdia","minf","stbl","edts","dinf","mvex"]);
-const DROP_INNER = new Set(["udta","meta","uuid","free","skip","wide","XMP_","c2pa"]);
-const DROP_TOP   = new Set(["free","skip","wide","udta","meta","c2pa","pnot","PICT","junk"]);
-const FRAGMENTED = new Set(["moof","mfra","sidx","styp","ssix"]);
-
-const fourcc = (u8, o) => String.fromCharCode(u8[o], u8[o+1], u8[o+2], u8[o+3]);
-const hex = u8 => Array.from(u8, b => b.toString(16).padStart(2, "0")).join("");
-const latin1 = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return s; };
-const readBytes = async (file, start, len) => new Uint8Array(await file.slice(start, start + len).arrayBuffer());
-
-async function topLevelBoxes(file) {
-  const boxes = []; const N = file.size; let off = 0;
-  while (N - off >= 8) {
-    const h = await readBytes(file, off, 32);
-    const dv = new DataView(h.buffer);
-    let size = dv.getUint32(0), hdr = 8;
-    const type = fourcc(h, 4);
-    if (size === 1) { size = Number(dv.getBigUint64(8)); hdr = 16; }
-    else if (size === 0) size = N - off;
-    if (size < hdr || off + size > N) {
-      if (boxes.length && N - off < 64) break;           // octets parasites en fin de fichier
-      throw new Error("Fichier invalide ou tronqué.");
-    }
-    const box = { type, start: off, size, hdr };
-    if (type === "uuid") box.uuid = hex(h.subarray(hdr, hdr + 16));
-    boxes.push(box);
-    off += size;
-  }
-  return boxes;
-}
-
-function children(u8, start, end) {
-  const out = []; const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); let o = start;
-  while (end - o >= 8) {
-    let size = dv.getUint32(o), hdr = 8;
-    const type = fourcc(u8, o + 4);
-    if (size === 1) { size = Number(dv.getBigUint64(o + 8)); hdr = 16; }
-    else if (size === 0) size = end - o;
-    if (size < hdr || o + size > end) break;
-    out.push({ type, start: o, size, hdr });
-    o += size;
-  }
-  return out;
-}
-
-function makeBox(type, parts) {
-  const len = 8 + parts.reduce((s, p) => s + p.length, 0);
-  const out = new Uint8Array(len);
-  new DataView(out.buffer).setUint32(0, len);
-  for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
-  let o = 8; for (const p of parts) { out.set(p, o); o += p.length; }
-  return out;
-}
-
-const anyNonZero = (u8, a, b) => { for (let i = a; i < b && i < u8.length; i++) if (u8[i]) return true; return false; };
-
-function trackHandler(u8, trak) {
-  for (const m of children(u8, trak.start + trak.hdr, trak.start + trak.size))
-    if (m.type === "mdia")
-      for (const h of children(u8, m.start + m.hdr, m.start + m.size))
-        if (h.type === "hdlr") return fourcc(u8, h.start + h.hdr + 8);
-  return "";
-}
-
-function cleanContainer(u8, box, handler, rep) {
-  if (box.type === "trak") handler = trackHandler(u8, box);
-  const parts = [];
-  for (const k of children(u8, box.start + box.hdr, box.start + box.size)) {
-    if (DROP_INNER.has(k.type)) { noteDropped(u8.subarray(k.start, k.start + k.size), k.type, rep); continue; }
-    parts.push(CONTAINERS.has(k.type) ? cleanContainer(u8, k, handler, rep) : cleanLeaf(u8, k, handler, rep));
-  }
-  return makeBox(box.type, parts);
-}
-
-function cleanLeaf(u8, k, handler, rep) {
-  let b = u8.slice(k.start, k.start + k.size);
-  const h = k.hdr;
-  if (k.type === "mvhd" || k.type === "tkhd" || k.type === "mdhd") {
-    const n = b[h] === 1 ? 8 : 4;
-    if (anyNonZero(b, h + 4, h + 4 + 2 * n)) rep.dates = true;
-    b.fill(0, h + 4, h + 4 + 2 * n);
-  } else if (k.type === "hdlr") {
-    const nameAt = h + 24;
-    if (b.length > nameAt + 1 && anyNonZero(b, nameAt, b.length)) {
-      rep.encoder = true;
-      b = makeBox("hdlr", [b.slice(h, nameAt), new Uint8Array(1)]);
-    }
-  } else if (k.type === "stsd" && handler === "vide") {
-    const dv = new DataView(b.buffer);
-    const count = dv.getUint32(h + 4); let o = h + 8;
-    for (let i = 0; i < count && o + 8 <= b.length; i++) {
-      const es = dv.getUint32(o);
-      if (es >= 86 && o + es <= b.length) {
-        if (anyNonZero(b, o + 50, o + 82)) rep.encoder = true;
-        b.fill(0, o + 50, o + 82);   // nom du compresseur
-        b.fill(0, o + 20, o + 24);   // code du fabricant / logiciel
-      }
-      if (es < 8) break;
-      o += es;
-    }
-  }
-  return b;
-}
-
-const AI_TYPES = [
-  ["compositeWithTrainedAlgorithmicMedia", "Contient des éléments générés par IA"],
-  ["trainedAlgorithmicMedia", "Généré par IA"],
-  ["compositeSynthetic", "Composite synthétique"],
-  ["algorithmicMedia", "Média algorithmique"],
-];
-
-const GENERATORS = /\b(OpenAI|DALL[·\-]?E ?\d?|ChatGPT|Midjourney|Stable Diffusion|ComfyUI|Google (?:Gemini|Imagen)|Microsoft Designer|Bing Image Creator|Leonardo\.Ai|Ideogram|Runway|Sora)\b/g;
-
-/** Repère les mentions d'IA et les logiciels dans un texte de métadonnées. */
-function scanText(s, rep) {
-  let rest = s;
-  for (const [key, label] of AI_TYPES) {
-    if (rest.includes(key)) { rep.ai.add(label); rest = rest.split(key).join(""); }
-  }
-  for (const m of s.matchAll(/Adobe (Firefly|Premiere Pro|After Effects|Photoshop|Media Encoder|Express|Illustrator|Lightroom)/g))
-    rep.tools.add("Adobe " + m[1]);
-  for (const m of s.matchAll(GENERATORS)) rep.tools.add(m[1]);
-  const tool = s.match(/<xmp:CreatorTool>([^<]{1,80})</) || s.match(/xmp:CreatorTool="([^"]{1,80})"/);
-  if (tool) rep.tools.add(tool[1].trim());
-}
-
-function noteDropped(bytes, type, rep) {
-  const s = latin1(bytes);
-  if (type === "c2pa" || s.includes("c2pa")) rep.c2pa = (rep.c2pa || 0) + bytes.length;
-  if (s.includes("xmpmeta") || s.includes("ns.adobe.com/xap") || type === "XMP_") rep.xmp = true;
-  if (type === "udta" || type === "meta") rep.meta = true;
-  scanText(s, rep);
-}
-
-function inspectC2PA(s, size, rep) {
-  rep.c2pa = (rep.c2pa || 0) + size;
-  scanText(s, rep);
-}
-
-function* offsetTables(u8, start, end) {
-  for (const k of children(u8, start, end)) {
-    if (k.type === "stco" || k.type === "co64") yield k;
-    else if (CONTAINERS.has(k.type)) yield* offsetTables(u8, k.start + k.hdr, k.start + k.size);
-  }
-}
-
-function layout(kept, moovSize, faststart) {
-  const order = faststart
-    ? [...kept.filter(b => b.type === "ftyp"), ...kept.filter(b => b.type === "moov"), ...kept.filter(b => b.type !== "ftyp" && b.type !== "moov")]
-    : kept;
-  let pos = 0;
-  return { order: order.map(b => { const m = { b, newStart: pos }; pos += b.type === "moov" ? moovSize : b.size; return m; }), total: pos };
-}
-
-function patchOffsets(moov, map) {
-  const out = moov.slice();
-  const dv = new DataView(out.buffer);
-  const ranges = map.filter(m => m.b.type !== "moov");
-  const remap = o => {
-    for (const m of ranges) if (o >= m.b.start && o < m.b.start + m.b.size) return o - m.b.start + m.newStart;
-    throw new Error("Index d'échantillons incohérent.");
-  };
-  for (const t of offsetTables(out, 8, out.length)) {
-    const h = t.start + t.hdr, n = dv.getUint32(h + 4);
-    if (t.type === "stco") {
-      for (let i = 0; i < n; i++) {
-        const p = h + 8 + i * 4, v = remap(dv.getUint32(p));
-        if (v > 0xFFFFFFFF) return null;
-        dv.setUint32(p, v);
-      }
-    } else {
-      for (let i = 0; i < n; i++) {
-        const p = h + 8 + i * 8;
-        dv.setBigUint64(p, BigInt(remap(Number(dv.getBigUint64(p)))));
-      }
-    }
-  }
-  return out;
-}
-
-async function cleanFile(file) {
-  const rep = { c2pa: 0, xmp: false, meta: false, dates: false, encoder: false, otherUuid: 0, ai: new Set(), tools: new Set() };
-  const boxes = await topLevelBoxes(file);
-  if (boxes.some(b => FRAGMENTED.has(b.type))) throw new Error("Vidéo fragmentée (streaming) : format non pris en charge.");
-  const moovBox = boxes.find(b => b.type === "moov");
-  if (!moovBox || !boxes.some(b => b.type === "mdat")) throw new Error("Ce fichier n'est pas une vidéo MP4 / MOV lisible.");
-
-  const kept = [];
-  for (const b of boxes) {
-    if (b.type === "uuid") {
-      const bytes = await readBytes(file, b.start, b.size);
-      if (b.uuid === C2PA_UUID) inspectC2PA(latin1(bytes), b.size, rep);
-      else if (b.uuid === XMP_UUID) noteDropped(bytes, "XMP_", rep);
-      else { rep.otherUuid++; noteDropped(bytes, "uuid", rep); }
-    } else if (DROP_TOP.has(b.type)) {
-      if (b.size < 50e6) noteDropped(await readBytes(file, b.start, b.size), b.type, rep);
-    } else kept.push(b);
-  }
-
-  const moovIn = await readBytes(file, moovBox.start, moovBox.size);
-  const moovClean = cleanContainer(moovIn, { type: "moov", start: 0, size: moovIn.length, hdr: moovBox.hdr }, "", rep);
-
-  let plan = layout(kept, moovClean.length, true);
-  let moovOut = patchOffsets(moovClean, plan.order);
-  if (!moovOut) { plan = layout(kept, moovClean.length, false); moovOut = patchOffsets(moovClean, plan.order); }
-  if (!moovOut) throw new Error("Fichier trop volumineux pour être réorganisé.");
-
-  const parts = plan.order.map(m => m.b.type === "moov" ? moovOut : file.slice(m.b.start, m.b.start + m.b.size));
-  const blob = new Blob(parts, { type: file.type || "video/mp4" });
-
-  // Vérification : plus aucune trace dans les en-têtes du fichier produit
-  const headerText = latin1(moovOut) + latin1(await readBytes(file, kept[0].start, Math.min(kept[0].size, 4096)));
-  const leftover = /c2pa|jumbf|xmpmeta|Firefly|contentauth/i.test(headerText);
-  return { blob, rep, leftover };
-}
-
-/* ---------- Images : EXIF ---------- */
-
-/** Lit l'essentiel d'un bloc EXIF (format TIFF) : sens de la photo, GPS, appareil, logiciel. */
-function readExif(t) {
-  const info = { orientation: 1, gps: false, camera: "", software: "" };
-  try {
-    const dv = new DataView(t.buffer, t.byteOffset, t.byteLength);
-    const le = t[0] === 0x49; // "II" = petit-boutiste, "MM" = gros-boutiste
-    const u16 = o => dv.getUint16(o, le), u32 = o => dv.getUint32(o, le);
-    const ifd = u32(4), n = u16(ifd);
-    const ascii = (count, at) => {
-      const start = count <= 4 ? at : u32(at);
-      return latin1(t.subarray(start, start + count)).replace(/\0.*$/s, "").trim();
-    };
-    let make = "", model = "";
-    for (let i = 0; i < n; i++) {
-      const e = ifd + 2 + i * 12, tag = u16(e), count = u32(e + 4);
-      if (tag === 0x0112) info.orientation = u16(e + 8);
-      else if (tag === 0x8825) info.gps = true;
-      else if (tag === 0x010F) make = ascii(count, e + 8);
-      else if (tag === 0x0110) model = ascii(count, e + 8);
-      else if (tag === 0x0131) info.software = ascii(count, e + 8);
-    }
-    info.camera = model.toLowerCase().startsWith(make.toLowerCase()) ? model : [make, model].filter(Boolean).join(" ");
-  } catch (e) { /* EXIF abîmé : on le retire quand même */ }
-  if (!(info.orientation >= 1 && info.orientation <= 8)) info.orientation = 1;
-  return info;
-}
-
-function noteExif(info, rep) {
-  rep.exif = true;
-  if (info.gps) rep.gps = true;
-  if (info.camera) rep.camera = info.camera;
-  if (info.software) { rep.tools.add(info.software.slice(0, 60)); scanText(info.software, rep); }
-}
-
-/** Segment EXIF minimal qui ne garde que le sens de la photo. */
-function orientationSegment(orientation) {
-  const b = new Uint8Array(36);
-  const dv = new DataView(b.buffer);
-  b.set([0xFF, 0xE1]); dv.setUint16(2, 34);
-  b.set([0x45, 0x78, 0x69, 0x66, 0, 0], 4);                 // "Exif\0\0"
-  b.set([0x4D, 0x4D, 0x00, 0x2A, 0, 0, 0, 8], 10);          // en-tête TIFF "MM"
-  dv.setUint16(18, 1);                                      // une seule entrée
-  dv.setUint16(20, 0x0112); dv.setUint16(22, 3); dv.setUint32(24, 1); dv.setUint16(28, orientation);
-  dv.setUint32(32, 0);                                      // pas d'autre IFD
-  return b;
-}
-
-/* ---------- Images : JPEG ---------- */
-
-async function cleanJpeg(file, rep) {
-  const u8 = new Uint8Array(await file.arrayBuffer());
-  const parts = [u8.subarray(0, 2)];
-  const header = [];       // segments conservés, pour la vérification finale
-  let orientation = 1, exifAt = 1, o = 2, ended = false;
-  const bad = () => new Error("Image JPEG invalide ou tronquée.");
-
-  while (o < u8.length) {
-    if (u8[o] !== 0xFF) throw bad();
-    const m = u8[o + 1];
-    if (m === 0xFF) { o++; continue; }                                 // octet de remplissage
-    if (m === 0xD9) { parts.push(u8.subarray(o, o + 2)); o += 2; ended = true; break; }
-    if ((m >= 0xD0 && m <= 0xD7) || m === 0x01) { parts.push(u8.subarray(o, o + 2)); o += 2; continue; }
-    if (o + 4 > u8.length) throw bad();
-    const end = o + 2 + ((u8[o + 2] << 8) | u8[o + 3]);
-    if (end > u8.length || end < o + 4) throw bad();
-    const seg = u8.subarray(o, end), data = u8.subarray(o + 4, end);
-    const id = latin1(data.subarray(0, 40));
-    let keep = true;
-
-    if (m === 0xE0) {                                    // APP0 : JFIF gardé, miniature JFXX retirée
-      keep = id.startsWith("JFIF\0");
-      if (!keep) rep.thumb = true;
-    } else if (m === 0xE1) {                             // APP1 : EXIF ou XMP
-      keep = false;
-      if (id.startsWith("Exif\0")) {
-        const info = readExif(data.subarray(6));
-        orientation = info.orientation;
-        noteExif(info, rep);
-        scanText(latin1(data), rep);
-      } else noteDropped(data, "XMP_", rep);
-    } else if (m === 0xE2) {                             // APP2 : profil de couleur gardé
-      keep = id.startsWith("ICC_PROFILE\0");
-      if (!keep) noteDropped(data, "app", rep);
-    } else if (m === 0xEB) {                             // APP11 : JUMBF = Content Credentials
-      keep = false;
-      inspectC2PA(latin1(data), data.length, rep);
-    } else if (m === 0xED) {                             // APP13 : Photoshop / IPTC
-      keep = false; rep.iptc = true; noteDropped(data, "iptc", rep);
-    } else if (m === 0xEE) {                             // APP14 « Adobe » : nécessaire au décodage des couleurs
-      keep = id.startsWith("Adobe");
-      if (!keep) noteDropped(data, "app", rep);
-    } else if (m >= 0xE3 && m <= 0xEF) {                 // autres APPn
-      keep = false; rep.other = true; noteDropped(data, "app", rep);
-    } else if (m === 0xFE) {                             // commentaire
-      keep = false; rep.comment = true; scanText(latin1(data), rep);
-    }
-
-    if (keep) {
-      parts.push(seg);
-      if (m !== 0xDA) header.push(seg);
-      if (m === 0xE0) exifAt = parts.length;             // l'EXIF minimal se place après JFIF
-    }
-    o = end;
-
-    if (m === 0xDA) {                                    // données d'image : copiées telles quelles
-      let p = o;
-      while (p < u8.length) {
-        if (u8[p] === 0xFF) {
-          const n = u8[p + 1];
-          if (n === 0x00 || (n >= 0xD0 && n <= 0xD7)) { p += 2; continue; }
-          if (n === 0xFF) { p++; continue; }
-          break;
-        }
-        p++;
-      }
-      parts.push(u8.subarray(o, p));
-      o = p;
-    }
-  }
-  if (!ended && !parts.length) throw bad();
-  if (o < u8.length) {                                   // données après la fin de l'image (photo animée, etc.)
-    rep.trailer = u8.length - o;
-    noteDropped(u8.subarray(o, Math.min(u8.length, o + 2e6)), "trailer", rep);
-  }
-  if (orientation !== 1) parts.splice(exifAt, 0, orientationSegment(orientation));
-
-  return { blob: new Blob(parts, { type: "image/jpeg" }), headerText: header.map(latin1).join("") };
-}
-
-/* ---------- Images : PNG ---------- */
-
-// Blocs utiles à l'affichage : tout le reste (textes, EXIF, dates, C2PA…) est retiré.
-const PNG_KEEP = new Set(["IHDR","PLTE","IDAT","IEND","tRNS","gAMA","cHRM","sRGB","iCCP","sBIT","bKGD","pHYs","hIST","acTL","fcTL","fdAT","cICP","mDCv","cLLi"]);
-const PROMPT_KEYS = new Set(["parameters","prompt","workflow","negative_prompt","sd-metadata","invokeai_metadata","Dream"]);
-
-async function inflateText(bytes) {
-  try {
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
-    return latin1(new Uint8Array(await new Response(stream).arrayBuffer()));
-  } catch (e) { return ""; }
-}
-
-async function pngText(type, data) {
-  const z = data.indexOf(0);
-  const key = latin1(data.subarray(0, z < 0 ? 0 : z));
-  if (type === "tEXt") return { key, text: latin1(data.subarray(z + 1)) };
-  if (type === "zTXt") return { key, text: await inflateText(data.subarray(z + 2)) };
-  // iTXt : mot-clé, compression, méthode, langue, mot-clé traduit, texte
-  const compressed = data[z + 1] === 1;
-  let p = z + 3;
-  p = data.indexOf(0, p) + 1;   // après la langue
-  p = data.indexOf(0, p) + 1;   // après le mot-clé traduit
-  const body = data.subarray(p);
-  return { key, text: compressed ? await inflateText(body) : new TextDecoder().decode(body) };
-}
-
-async function cleanPng(file, rep) {
-  const u8 = new Uint8Array(await file.arrayBuffer());
-  const dv = new DataView(u8.buffer);
-  const parts = [u8.subarray(0, 8)];
-  const header = [];
-  let o = 8, ended = false;
-  while (o + 12 <= u8.length) {
-    const len = dv.getUint32(o), type = fourcc(u8, o + 4), end = o + 12 + len;
-    if (end > u8.length) throw new Error("Image PNG invalide ou tronquée.");
-    const chunk = u8.subarray(o, end), data = u8.subarray(o + 8, o + 8 + len);
-    const critical = type.charCodeAt(0) < 97;   // majuscule = bloc indispensable
-    if (PNG_KEEP.has(type) || critical) {
-      parts.push(chunk);
-      if (type !== "IDAT" && type !== "fdAT") header.push(chunk);
-    } else if (type === "caBX") {
-      inspectC2PA(latin1(data), len, rep);
-    } else if (type === "eXIf") {
-      noteExif(readExif(data), rep);
-    } else if (type === "tIME") {
-      rep.dates = true;
-    } else if (type === "tEXt" || type === "zTXt" || type === "iTXt") {
-      const { key, text } = await pngText(type, data);
-      if (key === "XML:com.adobe.xmp") { rep.xmp = true; scanText(text, rep); }
-      else {
-        rep.text = true;
-        if (PROMPT_KEYS.has(key)) rep.ai.add("Prompt de génération enregistré");
-        scanText(key + " " + text, rep);
-      }
-    } else {
-      rep.other = true; noteDropped(data, type, rep);
-    }
-    o = end;
-    if (type === "IEND") { ended = true; break; }
-  }
-  if (!ended) throw new Error("Image PNG invalide ou tronquée.");
-  if (o < u8.length) { rep.trailer = u8.length - o; noteDropped(u8.subarray(o, Math.min(u8.length, o + 2e6)), "trailer", rep); }
-  return { blob: new Blob(parts, { type: "image/png" }), headerText: header.map(latin1).join("") };
-}
-
-async function cleanImage(file, kind) {
-  const rep = { c2pa: 0, xmp: false, meta: false, dates: false, encoder: false, otherUuid: 0, ai: new Set(), tools: new Set() };
-  const { blob, headerText } = kind === "jpeg" ? await cleanJpeg(file, rep) : await cleanPng(file, rep);
-  const leftover = /c2pa|jumbf|xmpmeta|contentauth/i.test(headerText);
-  return { blob, rep, leftover };
-}
-
-/** Reconnaît le type réel du fichier à ses premiers octets. */
-async function sniff(file) {
-  const h = await readBytes(file, 0, 12);
-  if (h[0] === 0xFF && h[1] === 0xD8 && h[2] === 0xFF) return "jpeg";
-  if (h[0] === 0x89 && h[1] === 0x50 && h[2] === 0x4E && h[3] === 0x47) return "png";
-  if (fourcc(h, 4) === "ftyp" || /\.(mp4|mov|m4v)$/i.test(file.name) || /^video\/(mp4|quicktime)/.test(file.type)) return "video";
-  return null;
-}
-
-/* ---------- Interface ---------- */
-const $ = id => document.getElementById(id);
-const list = $("list"), drop = $("drop"), input = $("input");
-const items = [];
-
-const fmt = n => n >= 1e9 ? (n / 1e9).toFixed(2).replace(".", ",") + " Go"
-  : n >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " Mo"
-  : n >= 1e3 ? Math.round(n / 1e3) + " Ko" : n + " o";
-
-function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-
-function refreshToolbar() {
-  const ready = items.filter(i => i.url);
-  $("toolbar").hidden = items.length === 0;
-  $("count").textContent = items.length === 1 ? "1 fichier" : items.length + " fichiers";
-  $("all").disabled = ready.length === 0;
-  $("all").style.display = items.length > 1 ? "" : "none";
-}
-
-function download(item) {
-  const a = document.createElement("a");
-  a.href = item.url; a.download = item.name;
-  document.body.appendChild(a); a.click(); a.remove();
-}
-
-async function handle(file) {
-  const li = el("li", "item");
-  const row = el("div", "row");
-  const name = el("div", "name", file.name);
-  const status = el("span", "status work", "Analyse…");
-  row.append(name, status);
-  const sizes = el("div", "sizes mono", fmt(file.size));
-  const chips = el("div", "chips");
-  const actions = el("div", "actions");
-  li.append(row, sizes, chips, actions);
-  list.prepend(li);
-  const item = { name: file.name, li, url: null };
-  items.push(item); refreshToolbar();
-
-  try {
-    const kind = await sniff(file);
-    if (!kind) {
-      status.className = "status err"; status.textContent = "Format non pris en charge";
-      li.append(el("p", "note", "Formats acceptés : MP4, MOV, M4V, JPG et PNG."));
-      refreshToolbar();
-      return;
-    }
-    const { blob, rep, leftover } = kind === "video" ? await cleanFile(file) : await cleanImage(file, kind);
-    item.url = URL.createObjectURL(blob);
-    const removed = file.size - blob.size;
-    sizes.textContent = `${fmt(file.size)} → ${fmt(blob.size)}` + (removed > 0 ? ` · ${fmt(removed)} de métadonnées retirées` : "");
-
-    const add = (text, ai) => chips.append(el("span", "chip" + (ai ? " ai" : ""), text));
-    if (rep.c2pa) add("Content Credentials (C2PA)");
-    rep.ai.forEach(a => add("IA : " + a, true));
-    // « Adobe Firefly » est redondant si « Adobe Firefly Image 3 » est déjà affiché
-    const tools = [...rep.tools];
-    tools.filter(t => !tools.some(u => u !== t && u.toLowerCase().startsWith(t.toLowerCase() + " "))).forEach(t => add(t));
-    if (rep.xmp) add("XMP Adobe");
-    if (rep.meta) add("Métadonnées udta / meta");
-    if (rep.otherUuid) add("Blocs uuid");
-    if (rep.exif) add("EXIF");
-    if (rep.camera) add("Appareil : " + rep.camera);
-    if (rep.gps) add("Position GPS");
-    if (rep.iptc) add("IPTC / Photoshop");
-    if (rep.text) add("Textes PNG");
-    if (rep.comment) add("Commentaire");
-    if (rep.thumb) add("Miniature");
-    if (rep.trailer) add("Données après l'image");
-    if (rep.other) add("Autres blocs");
-    if (rep.dates) add("Dates de création");
-    if (rep.encoder) add("Nom de l'encodeur");
-
-    const found = rep.c2pa || rep.xmp || rep.meta || rep.otherUuid || rep.exif || rep.iptc || rep.text || rep.comment || rep.thumb || rep.trailer || rep.other || rep.dates || rep.ai.size;
-    if (leftover) { status.className = "status warn"; status.textContent = "À vérifier"; li.append(el("p", "note", "Une trace possible subsiste dans l'en-tête du fichier.")); }
-    else if (found) { status.className = "status ok"; status.textContent = "Nettoyé"; }
-    else { status.className = "status ok"; status.textContent = "Déjà propre"; }
-
-    const btn = el("button", "primary", "Télécharger");
-    btn.addEventListener("click", () => download(item));
-    actions.append(btn);
-  } catch (e) {
-    status.className = "status err"; status.textContent = "Erreur";
-    li.append(el("p", "note", e.message || String(e)));
-  }
-  refreshToolbar();
-}
-
-function take(files) { for (const f of files) handle(f); }
-
-input.addEventListener("change", () => { take(input.files); input.value = ""; });
-["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
-["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
-drop.addEventListener("drop", e => take(e.dataTransfer.files));
-window.addEventListener("dragover", e => e.preventDefault());
-window.addEventListener("drop", e => { e.preventDefault(); if (!drop.contains(e.target)) take(e.dataTransfer.files); });
-
-$("all").addEventListener("click", async () => {
-  for (const i of items.filter(i => i.url)) { download(i); await new Promise(r => setTimeout(r, 500)); }
-});
-$("clear").addEventListener("click", () => {
-  items.forEach(i => i.url && URL.revokeObjectURL(i.url));
-  items.length = 0; list.replaceChildren(); refreshToolbar();
-});
-})();
-</script>
+<script src="core.js"></script>
+<script src="single.js"></script>
+<script src="batch.js"></script>
 </body>
 </html>
